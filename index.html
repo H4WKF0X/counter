@@ -440,8 +440,9 @@ function parseDate(s) {
 }
 
 function dayOfYear(date) {
-  const start = new Date(date.getFullYear(), 0, 0);
-  return Math.floor((date - start) / 86400000);
+  const start = Date.UTC(date.getFullYear(), 0, 0);
+  const now = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+  return Math.floor((now - start) / 86400000);
 }
 
 function daysBetween(a, b) {
