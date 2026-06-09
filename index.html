@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Liegestütze">
+<meta name="theme-color" content="#0a0a0a">
+<title>Liegestütze</title>
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #161616;
+    --surface2: #1e1e1e;
+    --border: #2a2a2a;
+    --text: #f0f0f0;
+    --text2: #777;
+    --accent: #ff6b35;
+    --green: #4ade80;
+    --red: #ef4444;
+    --yellow: #fbbf24;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, system-ui, sans-serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    padding: env(safe-area-inset-top) 20px calc(env(safe-area-inset-bottom) + 20px) 20px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .hero {
+    text-align: center;
+    padding: 32px 0 24px;
+    flex-shrink: 0;
+  }
+
+  .hero-label {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text2);
+    margin-bottom: 8px;
+  }
+
+  .hero-number {
+    font-size: 96px;
+    font-weight: 800;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    transition: color 0.4s;
+  }
+
+  .hero-number.level-low { color: var(--green); }
+  .hero-number.level-mid { color: var(--yellow); }
+  .hero-number.level-high { color: var(--accent); }
+  .hero-number.level-extreme { color: var(--red); }
+
+  .hero-sub {
+    font-size: 14px;
+    color: var(--text2);
+    margin-top: 8px;
+  }
+
+  .hero-sub span { color: var(--text); font-weight: 600; }
+
+  .stats {
+    display: flex;
+    gap: 1px;
+    background: var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 24px;
+    flex-shrink: 0;
+  }
+
+  .stat {
+    flex: 1;
+    background: var(--surface);
+    padding: 14px 8px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--text2);
+    margin-top: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .section {
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 16px;
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 16px;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .input-field {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+    outline: none;
+    font-family: inherit;
+    -moz-appearance: textfield;
+  }
+
+  .input-field::-webkit-inner-spin-button,
+  .input-field::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+  .input-field:focus { border-color: var(--accent); }
+
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-size: 16px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    white-space: nowrap;
+  }
+
+  .btn:active { transform: scale(0.96); opacity: 0.85; }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .btn-secondary {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .btn-small {
+    padding: 10px 14px;
+    font-size: 14px;
+    border-radius: 8px;
+  }
+
+  .quick-btns {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .quick-btns .btn { flex: 1; text-align: center; }
+
+  .toggle-row {
+    display: flex;
+    gap: 0;
+    margin-bottom: 16px;
+    background: var(--surface2);
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .toggle-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--text2);
+    padding: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .toggle-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .log {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .log-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    flex-shrink: 0;
+  }
+
+  .log-scroll {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .log-entry {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+
+  .log-entry:last-child { border-bottom: none; }
+
+  .log-date { color: var(--text2); }
+  .log-amount { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .log-amount.subtract { color: var(--green); }
+  .log-amount.add { color: var(--yellow); }
+  .log-type { font-size: 11px; color: var(--text2); margin-left: 4px; }
+
+  .log-day-header {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text2);
+    padding: 12px 0 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .log-day-header:first-child { padding-top: 0; }
+
+  .empty {
+    text-align: center;
+    color: var(--text2);
+    padding: 24px 0;
+    font-size: 14px;
+  }
+
+  .reset-btn {
+    background: none;
+    border: none;
+    color: var(--red);
+    font-size: 12px;
+    font-family: inherit;
+    cursor: pointer;
+    padding: 4px 8px;
+    opacity: 0.6;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: calc(env(safe-area-inset-bottom) + 24px);
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 12px 24px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    opacity: 0;
+    transition: transform 0.3s, opacity 0.3s;
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+
+  .confirm-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .confirm-overlay.show { opacity: 1; pointer-events: auto; }
+
+  .confirm-box {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 24px;
+    max-width: 300px;
+    width: 100%;
+    text-align: center;
+  }
+
+  .confirm-box p {
+    font-size: 15px;
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+
+  .confirm-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .confirm-actions .btn { flex: 1; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-label">Offen</div>
+  <div class="hero-number level-low" id="outstanding">0</div>
+  <div class="hero-sub" id="todayInfo"></div>
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <div class="stat-val" id="statToday">0</div>
+    <div class="stat-label">Heute</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val" id="statTotal">0</div>
+    <div class="stat-label">Gesamt</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val" id="statDays">0</div>
+    <div class="stat-label">Tage</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="toggle-row">
+    <button class="toggle-btn active" onclick="setMode('sub')" id="toggleSub">Abziehen</button>
+    <button class="toggle-btn" onclick="setMode('add')" id="toggleAdd">Dazuzählen</button>
+  </div>
+  <div class="input-row">
+    <input type="number" class="input-field" id="inputVal" placeholder="Anzahl" inputmode="numeric" pattern="[0-9]*">
+    <button class="btn btn-primary" onclick="submit()" id="submitBtn">−</button>
+  </div>
+  <div class="quick-btns" id="quickBtns">
+    <button class="btn btn-secondary btn-small" onclick="quickSubmit(10)">10</button>
+    <button class="btn btn-secondary btn-small" onclick="quickSubmit(25)">25</button>
+    <button class="btn btn-secondary btn-small" onclick="quickSubmit(50)">50</button>
+    <button class="btn btn-secondary btn-small" onclick="quickSubmit(100)">100</button>
+  </div>
+</div>
+
+<div class="section log">
+  <div class="log-header">
+    <div class="section-title" style="margin-bottom:0">Verlauf</div>
+    <button class="reset-btn" onclick="confirmReset()">Alles zurücksetzen</button>
+  </div>
+  <div class="log-scroll" id="logList">
+    <div class="empty">Noch keine Einträge</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <p>Alle Daten unwiderruflich löschen?</p>
+    <div class="confirm-actions">
+      <button class="btn btn-secondary" onclick="hideConfirm()">Abbrechen</button>
+      <button class="btn btn-primary" style="background:var(--red)" onclick="resetAll()">Löschen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'pushup_data_v1';
+let mode = 'sub';
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return null;
+}
+
+function saveData(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function initData() {
+  const today = todayStr();
+  return { startDate: today, log: [] };
+}
+
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function parseDate(s) {
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function dayOfYear(date) {
+  const start = new Date(date.getFullYear(), 0, 0);
+  return Math.floor((date - start) / 86400000);
+}
+
+function daysBetween(a, b) {
+  return Math.round((b - a) / 86400000);
+}
+
+function computeTotalAdditions(startDateStr) {
+  const start = parseDate(startDateStr);
+  const today = parseDate(todayStr());
+  let total = 0;
+  const cur = new Date(start);
+  while (cur <= today) {
+    total += dayOfYear(cur) + 20;
+    cur.setDate(cur.getDate() + 1);
+  }
+  return total;
+}
+
+function computeDoneTotal(log) {
+  let done = 0;
+  for (const entry of log) {
+    if (entry.type === 'sub') done += entry.amount;
+    else done -= entry.amount;
+  }
+  return done;
+}
+
+function computeDoneToday(log) {
+  const today = todayStr();
+  let done = 0;
+  for (const entry of log) {
+    if (entry.date === today && entry.type === 'sub') done += entry.amount;
+  }
+  return done;
+}
+
+function render() {
+  let data = loadData();
+  if (!data) data = initData();
+
+  const today = parseDate(todayStr());
+  const doy = dayOfYear(today);
+  const todayAddition = doy + 20;
+
+  const totalAdded = computeTotalAdditions(data.startDate);
+  const totalDone = computeDoneTotal(data.log);
+  const outstanding = Math.max(0, totalAdded - totalDone);
+  const doneToday = computeDoneToday(data.log);
+  const numDays = daysBetween(parseDate(data.startDate), today) + 1;
+
+  const el = document.getElementById('outstanding');
+  el.textContent = outstanding.toLocaleString('de-AT');
+  el.className = 'hero-number ' + (
+    outstanding === 0 ? 'level-low' :
+    outstanding < 200 ? 'level-mid' :
+    outstanding < 500 ? 'level-high' : 'level-extreme'
+  );
+
+  document.getElementById('todayInfo').innerHTML =
+    `Heute: <span>+${todayAddition}</span> (Tag ${doy})`;
+
+  document.getElementById('statToday').textContent = doneToday;
+  document.getElementById('statTotal').textContent = totalDone.toLocaleString('de-AT');
+  document.getElementById('statDays').textContent = numDays;
+
+  renderLog(data.log);
+}
+
+function renderLog(log) {
+  const container = document.getElementById('logList');
+  if (log.length === 0) {
+    container.innerHTML = '<div class="empty">Noch keine Einträge</div>';
+    return;
+  }
+
+  const reversed = [...log].reverse();
+  let html = '';
+  let lastDate = '';
+
+  for (const entry of reversed) {
+    if (entry.date !== lastDate) {
+      const d = parseDate(entry.date);
+      const label = entry.date === todayStr() ? 'Heute' :
+        d.toLocaleDateString('de-AT', { weekday: 'short', day: 'numeric', month: 'short' });
+      html += `<div class="log-day-header">${label}</div>`;
+      lastDate = entry.date;
+    }
+
+    const sign = entry.type === 'sub' ? '−' : '+';
+    const cls = entry.type === 'sub' ? 'subtract' : 'add';
+    const typeLabel = entry.type === 'sub' ? '' : '<span class="log-type">Korrektur</span>';
+    const time = entry.time || '';
+
+    html += `<div class="log-entry">
+      <span class="log-date">${time}</span>
+      <span class="log-amount ${cls}">${sign}${entry.amount}${typeLabel}</span>
+    </div>`;
+  }
+
+  container.innerHTML = html;
+}
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('toggleSub').classList.toggle('active', m === 'sub');
+  document.getElementById('toggleAdd').classList.toggle('active', m === 'add');
+  document.getElementById('submitBtn').textContent = m === 'sub' ? '−' : '+';
+}
+
+function submit() {
+  const input = document.getElementById('inputVal');
+  const val = parseInt(input.value);
+  if (!val || val <= 0) return;
+  addEntry(val);
+  input.value = '';
+}
+
+function quickSubmit(val) {
+  addEntry(val);
+}
+
+function addEntry(amount) {
+  let data = loadData();
+  if (!data) {
+    data = initData();
+    saveData(data);
+  }
+
+  const now = new Date();
+  const entry = {
+    date: todayStr(),
+    time: now.toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' }),
+    type: mode,
+    amount: amount
+  };
+
+  data.log.push(entry);
+  saveData(data);
+  render();
+
+  const sign = mode === 'sub' ? '−' : '+';
+  showToast(`${sign}${amount} Liegestütze`);
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+function confirmReset() {
+  document.getElementById('confirmOverlay').classList.add('show');
+}
+
+function hideConfirm() {
+  document.getElementById('confirmOverlay').classList.remove('show');
+}
+
+function resetAll() {
+  localStorage.removeItem(STORAGE_KEY);
+  hideConfirm();
+  render();
+  showToast('Zurückgesetzt');
+}
+
+// Enter key
+document.getElementById('inputVal').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') submit();
+});
+
+// Init
+render();
+</script>
+</body>
+</html>
